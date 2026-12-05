@@ -1,6 +1,8 @@
 # EduAvatar development
 
-Run `uvicorn app.main:app --reload` from `backend/` and `npm install && npm run dev` from `frontend/`.
+From the repository root, activate the venv with `\.venv\Scripts\Activate.ps1`, then run `$env:PYTHONPATH="backend"; python -m uvicorn app.main:app --app-dir backend --reload --port 8000`.
+
+In a second terminal run `cd frontend; npm install; npm run dev`.
 
 Copy `.env.example` to `.env`, generate a Fernet key, and keep Tavus credentials server-side.
 
