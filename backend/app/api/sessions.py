@@ -31,3 +31,10 @@ async def evaluate_session(session_id: UUID, request: EvaluationRequest, user: d
         conn.execute("INSERT OR REPLACE INTO evaluations (session_id,score,summary,weak_concepts,created_at) VALUES (?, ?, ?, ?, ?)", (str(session_id), summary["score"], summary["summary"], json.dumps(summary["weak_concepts"]), datetime.now(timezone.utc).isoformat()))
         conn.execute("UPDATE sessions SET status = 'ended', ended_at = ? WHERE id = ?", (datetime.now(timezone.utc).isoformat(), str(session_id)))
     return {**summary, "feedback": result["feedback"]}
+
+@router.get("/{session_id}/summary")
+async def session_summary(session_id: UUID, user: dict = Depends(get_current_user)):
+    with connection() as conn:
+        row = conn.execute("SELECT score, summary, weak_concepts, created_at FROM evaluations WHERE session_id = ?", (str(session_id),)).fetchone()
+    if not row: raise HTTPException(status_code=404, detail="Evaluation not found")
+    return {"score": row["score"], "summary": row["summary"], "weak_concepts": json.loads(row["weak_concepts"]), "created_at": row["created_at"]}
